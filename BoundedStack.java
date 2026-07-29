@@ -1,44 +1,110 @@
 import java.util.*;
+
 /**
  * BoundedStack คือ
  */
 public class BoundedStack {
     
-    private final List<String> MovieName;
-    private final int MAX_MOVIENAME = 50 ;
+    private final List<String> Videos;
+    private final int capacity;
     
-    //AF (MovieName,MAX_MOVIENAME) = เป็นการเก็บรายชื่อหนัง
+    //AF (Videos,capacity) = เป็นการเก็บรายชื่อหนัง
     //rI
     //-
     //-
 
     /**
      * 
-     * @param MAX_MOVIENAME
+     * 
      */
-    public BoundedStack(int MAX_MOVIENAME){
-        this.MovieName = new ArrayList<>();
-
+    private void checkRep() {
+        assert Videos != null : "Videos is not null";
+        assert Videos.size() <= capacity ;
+        Set<String> seen = new HashSet<>();
+        for(String m : Videos){
+            assert m != null ;
+            assert m != "";
+            assert seen.add(m) ;
+        }
     }
-
     /**
      * 
      * 
      */
-    private void checkRep() {
-        assert MovieName != null : "MovieName is not null";
-        assert MovieName.size() <= MAX_MOVIENAME ;
-        Set<String> seen = new HashSet<>();
-        for(String s : MovieName){
-            assert s != null ;
-            assert s != "";
-            assert seen.add(s) ;
-        }
-    }
-
-    public BoundedStack(){
-        this.MovieName = new ArrayList<>();
+    public BoundedStack(int capacity){
+        this.capacity = capacity;
+        this.Videos = new ArrayList<>();
         checkRep();
     }
+    /**
+     * 
+     * 
+     */
+    public BoundedStack(List<String> initial, int capacity) {
+        if(initial == null) throw new IllegalArgumentException();
+        this.capacity = capacity;
+        if(initial.size()>capacity) throw new IllegalArgumentException();
+        Set<String> seen = new HashSet<>();
+        for (String m : initial){
+            if(m==null) throw new IllegalArgumentException();
+            if(m=="") throw new IllegalArgumentException();
+            if(!seen.add(m)) throw new IllegalArgumentException();
+        }
+
+        this.Videos = new ArrayList<>(initial);  
+        checkRep();
+    }
+    /**
+     * 
+     * 
+     */
+    public boolean add(String video) {
+
+        if(video == null || video.isEmpty()) throw new IllegalArgumentException();     
+        if(Videos.contains(video)) return false;
+        if(Videos.size()==capacity) return false;
+        Videos.add(video) ;
+        return true;   
+    }
+    /**
+     * 
+     * 
+     */
+    public boolean remove(String video) {
+        if(!Videos.contains(video)) return false;
+        Videos.remove(video);
+        return true;
+    }
+    /**
+     * 
+     * 
+     */
+    public int size() { 
+        return Videos.size();  
+    }
+    /**
+     * 
+     * 
+     */
+    public boolean contains(String video) {
+        return Videos.contains(video);   
+    }
+    /**
+     * 
+     * 
+     */
+    public BoundedStack sorted() {
+        List<String> copy = new ArrayList<>(Videos);
+        Collections.sort(copy);
+        return new BoundedStack(copy, this.capacity);
+    }
+    /**
+     * 
+     * 
+     */
+    public List<String> Videos() {
+        return new ArrayList<>(Videos);  
+    }
+    
 
 }
