@@ -9,22 +9,18 @@ public class BoundedStack {
     private final int capacity;
     
     //AF (Videos,capacity) = เป็นการเก็บรายชื่อหนัง
-    //rI
-    //-
-    //-
+    //RI Video != null, capacity >= 0, Videos.size() <= capacity
 
-    /**
-     * 
-     * 
-     */
     private void checkRep() {
         assert Videos != null : "Videos is not null";
+        assert capacity >= 0;
         assert Videos.size() <= capacity ;
         Set<String> seen = new HashSet<>();
         for(String m : Videos){
             assert m != null ;
-            assert m != "";
+            assert !m.isEmpty();
             assert seen.add(m) ;
+            
         }
     }
     /**
@@ -32,6 +28,7 @@ public class BoundedStack {
      * 
      */
     public BoundedStack(int capacity){
+        if (capacity < 0) throw new IllegalArgumentException("Capacity cannot be negative");
         this.capacity = capacity;
         this.Videos = new ArrayList<>();
         checkRep();
@@ -42,12 +39,13 @@ public class BoundedStack {
      */
     public BoundedStack(List<String> initial, int capacity) {
         if(initial == null) throw new IllegalArgumentException();
+        if (capacity < 0) throw new IllegalArgumentException("Capacity cannot be negative");
         this.capacity = capacity;
         if(initial.size()>capacity) throw new IllegalArgumentException();
         Set<String> seen = new HashSet<>();
         for (String m : initial){
             if(m==null) throw new IllegalArgumentException();
-            if(m=="") throw new IllegalArgumentException();
+            if(m.isEmpty()) throw new IllegalArgumentException();
             if(!seen.add(m)) throw new IllegalArgumentException();
         }
 
