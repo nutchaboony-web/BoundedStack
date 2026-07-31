@@ -1,6 +1,5 @@
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Collections;
 import java.util.List;
 
 /**
@@ -39,7 +38,7 @@ public class BoundedStackTest {
         testProducer();
         testExposure();
 
-        System.out.println("\n=== Summary ===");
+        System.out.println("\n=== Sumary ===");
         System.out.println("Passed: " + passed);
         System.out.println("Failed: " + failed);
         System.out.println("Total : " + (passed + failed));
@@ -56,9 +55,9 @@ public class BoundedStackTest {
         BoundedStack empty = new BoundedStack(0);
         check("new() -> empty", empty.size() == 0);
 
-        BoundedStack m = new BoundedStack(Arrays.asList("A", "B", "C", "D", "E"),50);
-        check("new(list) -> size 5", m.size() == 5);
-        check("new(list) -> contains A", m.contains("A"));
+        BoundedStack v = new BoundedStack(Arrays.asList("A", "B", "C", "D", "E"),50);
+        check("new(list) -> size 5", v.size() == 5);
+        check("new(list) -> contains A", v.contains("A"));
 
         // boundary: list ว่างคือขอบล่างที่ถูกต้อง
         BoundedStack isEmpty = new BoundedStack(new ArrayList<String>(),50);
@@ -94,22 +93,22 @@ public class BoundedStackTest {
     private static void testAdd() {
         System.out.println("\n-- Add --");
 
-        BoundedStack M = new BoundedStack(new ArrayList<String>(),50);
-        check("add(A) -> returns true", M.add("A"));
-        check("add(A) -> size 1", M.size() == 1);
-        M.add("B");
-        M.add("C");
-        check("add preserves insertion order", M.Videos().equals(Arrays.asList("A", "B", "C")));
+        BoundedStack v = new BoundedStack(new ArrayList<String>(),50);
+        check("add(A) -> returns true", v.add("A"));
+        check("add(A) -> size 1", v.size() == 1);
+        v.add("B");
+        v.add("C");
+        check("add preserves insertion order", v.Videos().equals(Arrays.asList("A", "B", "C")));
 
         // ซ้ำไม่ใช่ error — คืน false เฉย ๆ
-        check("add duplicate -> returns false", !M.add("A"));
-        check("failed add leaves size unchanged", M.size() == 3);
+        check("add duplicate -> returns false", !v.add("A"));
+        check("failed add leaves size unchanged", v.size() == 3);
 
         // input ที่ผิดเงื่อนไขต้องโยน exception
         boolean threwNull = false;
         
         try {
-            M.add(null);
+            v.add(null);
         } 
         
         catch (IllegalArgumentException e) {
@@ -118,7 +117,7 @@ public class BoundedStackTest {
         check("add(null) -> throws IllegalArgumentException", threwNull);
         boolean threwEmpty = false;
         try {
-            M.add("");
+            v.add("");
         } 
         catch (IllegalArgumentException e) {
             threwEmpty = true;
@@ -134,44 +133,44 @@ public class BoundedStackTest {
         check("full BoundedStack stays at capacity", full.size() == 50);
     }
 
-    // --- Mutator: remove ทั้งกรณีพบและไม่พบ ---
+    // --- mutator: remove ทั้งกรณีพบและไม่พบ ---
     private static void testRemove() {
         System.out.println("\n-- Remove --");
 
-        BoundedStack m = new BoundedStack(Arrays.asList("A", "B", "C", "D", "E"),50);
-        check("remove(B) -> returns true", m.remove("B"));
-        check("remove -> size decreases", m.size() == 4);
-        check("remove -> video is gone", !m.contains("B"));
-        check("remove keeps the others in order", m.Videos().equals(Arrays.asList("A", "C", "D", "E")));
+        BoundedStack v = new BoundedStack(Arrays.asList("A", "B", "C", "D", "E"),50);
+        check("remove(B) -> returns true", v.remove("B"));
+        check("remove -> size decreases", v.size() == 4);
+        check("remove -> video is gone", !v.contains("B"));
+        check("remove keeps the others in order", v.Videos().equals(Arrays.asList("A", "C", "D", "E")));
 
         // ลบเพลงที่ไม่มีไม่ใช่ error — คืน false เฉย ๆ
-        check("remove missing video -> returns false", !m.remove("nope"));
-        check("failed remove leaves size unchanged", m.size() == 4);
+        check("remove missing video -> returns false", !v.remove("nope"));
+        check("failed remove leaves size unchanged", v.size() == 4);
 
         // boundary: ลบจนหมด
-        m.remove("A");
-        m.remove("C");
-        m.remove("D");
-        m.remove("E");
-        check("remove all -> empty", m.size() == 0);
-        check("remove on empty BoundedStack -> returns false", !m.remove("A"));
+        v.remove("A");
+        v.remove("C");
+        v.remove("D");
+        v.remove("E");
+        check("remove all -> empty", v.size() == 0);
+        check("remove on empty BoundedStack -> returns false", !v.remove("A"));
     }
 
     // --- Observer ต้องไม่มี side effect ---
     private static void testObservers() {
         System.out.println("\n-- Observers --");
 
-        BoundedStack m = new BoundedStack(Arrays.asList("A", "B", "C", "D", "E"),50);
-        check("size reports 5", m.size() == 5);
-        check("contains finds an existing video", m.contains("A"));
-        check("contains rejects a missing video", !m.contains("Z"));
-        check("Videos returns the full list in order", m.Videos().equals(Arrays.asList("A", "B", "C", "D", "E")));
+        BoundedStack v = new BoundedStack(Arrays.asList("A", "B", "C", "D", "E"),50);
+        check("size reports 5", v.size() == 5);
+        check("contains finds an existing video", v.contains("A"));
+        check("contains rejects a missing video", !v.contains("Z"));
+        check("Videos returns the full list in order", v.Videos().equals(Arrays.asList("A", "B", "C", "D", "E")));
 
-        int before = m.size();
-        m.size();
-        m.contains("A");
-        m.Videos();
-        check("observers have no side effects", m.size() == before);
+        int before = v.size();
+        v.size();
+        v.contains("A");
+        v.Videos();
+        check("observers have no side effects", v.size() == before);
     }
 
     // --- Producer ต้องคืนตัวใหม่ ไม่แก้ตัวเดิม ---
@@ -199,21 +198,18 @@ public class BoundedStackTest {
         System.out.println("\n-- Representation Exposure --");
 
         // ขาออก: แก้ list ที่ได้จาก Videos() ต้องไม่กระทบ rep
-        BoundedStack m = new BoundedStack(new ArrayList<String>(),50);
-        m.add("A");
-        List<String> got = m.Videos();
+        BoundedStack v = new BoundedStack(new ArrayList<String>(),50);
+        v.add("A");
+        List<String> got = v.Videos();
         got.clear();
-        check("clearing result of Videos() does not affect BoundedStack",
-                m.size() == 1);
+        check("clearing result of Videos() does not affect BoundedStack", v.size() == 1);
 
-        got = m.Videos();
+        got = v.Videos();
         got.add("injected");
-        check("adding to result of Videos() does not affect BoundedStack",
-                m.size() == 1 && !m.contains("injected"));
+        check("adding to result of Videos() does not affect BoundedStack", v.size() == 1 && !v.contains("injected"));
 
         // สองครั้งต้องเป็นคนละ object
-        check("Videos() returns a fresh list each call",
-                m.Videos() != m.Videos());
+        check("Videos() returns a fresh list each call", v.Videos() != v.Videos());
 
         // ขาเข้า: แก้ list ที่ส่งให้ constructor ต้องไม่กระทบ rep
         List<String> input = new ArrayList<String>(Arrays.asList("A", "B"));
