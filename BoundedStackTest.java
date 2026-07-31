@@ -3,8 +3,10 @@ import java.util.Arrays;
 import java.util.List;
 
 /**
- * Test runner 
- */
+* Test runner 
+* Test pass/fail ว่าข้อมูลใน เทสไหนผ่านหรือไม่ผ่าน
+* ใช้เทส BoundedStack ในคลาสอื่น
+*/
 public class BoundedStackTest {
 
     private static int passed = 0;
@@ -22,6 +24,9 @@ public class BoundedStackTest {
     }
 
     public static void main(String[] args) {
+        // เช็คว่าเปิด assertion (-ea) รึยัง ถ้าไม่เปิดจะเตือนไว้
+        // trick คือถ้า assertion ทำงาน มันจะ execute บรรทัดข้างล่างแล้ว assertsOn เป็น true
+        // ถ้าไม่เปิดจะข้ามไปเลย ค่าเลยยังเป็น false
         boolean assertsOn = false;
         assert assertsOn = true;
         if (!assertsOn) {
@@ -31,12 +36,13 @@ public class BoundedStackTest {
 
         System.out.println("=== BoundedStack Suite ===\n");
 
-        testCreators();
-        testAdd();
-        testRemove();
-        testObservers();
-        testProducer();
-        testExposure();
+        //เรียกเทสทีละส่วน
+        testCreators(); // เทสตอนสร้าง
+        testAdd();  // เทส add
+        testRemove();// เทส remove
+        testObservers();// เทสพวก getter ว่าไม่ไปแก้ค่าอะไร
+        testProducer();// เทส sorted()
+        testExposure();// เทสเรื่อง list หลุดออกไปแก้ได้มั้ย
 
         System.out.println("\n=== Sumary ===");
         System.out.println("Passed: " + passed);
@@ -48,13 +54,17 @@ public class BoundedStackTest {
             System.exit(1);
         }
     }
-
+    // เทสตอนสร้าง BoundedStack ทั้งแบบว่างและใส่ list แล้วก็ boundary case กับ input ผิดเงื่อนไข
     private static void testCreators() {
         System.out.println("-- Creators --");
 
+        //สร้าง stack  capacity = 0
         BoundedStack empty = new BoundedStack(0);
         check("new() -> empty", empty.size() == 0);
 
+        //สร้าง stack จาก list กำหนด capacity = 50
+        //size ต้องเท่ากับ 5 ตามจำนวนใน list
+        //ต้อง contains "A" ได้ ตรงเงื่อนไขแปลว่าข้อมูลถูกเก็บเข้าไปจริง
         BoundedStack v = new BoundedStack(Arrays.asList("A", "B", "C", "D", "E"),50);
         check("new(list) -> size 5", v.size() == 5);
         check("new(list) -> contains A", v.contains("A"));
@@ -72,6 +82,7 @@ public class BoundedStackTest {
             threwDup = true;
         }
         check("new(duplicates) -> throws IllegalArgumentException", threwDup);
+        //มี null ปนอยู่ใน list
         boolean threwNull = false;
         try {
             new BoundedStack(Arrays.asList("A", null),50);
@@ -80,6 +91,8 @@ public class BoundedStackTest {
             threwNull = true;
         }
         check("new(list with null) -> throws IllegalArgumentException", threwNull);
+        
+        // ส่ง list เป็น null เลย
         boolean threwNullList = false;
         try {
             new BoundedStack(null, 50);
@@ -89,7 +102,7 @@ public class BoundedStackTest {
         }
         check("new(null) -> throws IllegalArgumentException", threwNullList);
     }
-
+    // เทส add() เพิ่มปกติ เพิ่มซ้ำ เพิ่มค่าผิด แล้วก็เต็ม capacity
     private static void testAdd() {
         System.out.println("\n-- Add --");
 
@@ -98,6 +111,7 @@ public class BoundedStackTest {
         check("add(A) -> size 1", v.size() == 1);
         v.add("B");
         v.add("C");
+        // เช็คว่าลำดับที่ใส่เข้าไปยังเหมือนเดิม ไม่ถูกสลับ
         check("add preserves insertion order", v.Videos().equals(Arrays.asList("A", "B", "C")));
 
         // ซ้ำไม่ใช่ error — คืน false เฉย ๆ
@@ -106,7 +120,6 @@ public class BoundedStackTest {
 
         // input ที่ผิดเงื่อนไขต้องโยน exception
         boolean threwNull = false;
-        
         try {
             v.add(null);
         } 
@@ -115,6 +128,8 @@ public class BoundedStackTest {
             threwNull = true;
         }
         check("add(null) -> throws IllegalArgumentException", threwNull);
+        
+        //add sting ว่างก็ต้อง throw exception
         boolean threwEmpty = false;
         try {
             v.add("");
@@ -123,6 +138,7 @@ public class BoundedStackTest {
             threwEmpty = true;
         }
         check("add(empty string) -> throws IllegalArgumentException", threwEmpty);
+        
         // boundary: เติมจนเต็มพอดีแล้วเติมเพิ่ม
         BoundedStack full = new BoundedStack(new ArrayList<>(), 50);
         for (int i = 0; i < 50; i++) {
@@ -141,6 +157,7 @@ public class BoundedStackTest {
         check("remove(B) -> returns true", v.remove("B"));
         check("remove -> size decreases", v.size() == 4);
         check("remove -> video is gone", !v.contains("B"));
+        // ลำดับของที่เหลือต้องยังเหมือนเดิม มีแค่ตัวที่ถูกลบหายไป 
         check("remove keeps the others in order", v.Videos().equals(Arrays.asList("A", "C", "D", "E")));
 
         // ลบเพลงที่ไม่มีไม่ใช่ error — คืน false เฉย ๆ
@@ -166,6 +183,7 @@ public class BoundedStackTest {
         check("contains rejects a missing video", !v.contains("Z"));
         check("Videos returns the full list in order", v.Videos().equals(Arrays.asList("A", "B", "C", "D", "E")));
 
+        // เรียกซ้ำหลายครั้งต้องได้ผลเหมือนเดิม และไม่มี side effect
         int before = v.size();
         v.size();
         v.contains("A");
