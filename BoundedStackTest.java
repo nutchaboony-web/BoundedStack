@@ -160,7 +160,7 @@ public class BoundedStackTest {
         // ลำดับของที่เหลือต้องยังเหมือนเดิม มีแค่ตัวที่ถูกลบหายไป 
         check("remove keeps the others in order", v.Videos().equals(Arrays.asList("A", "C", "D", "E")));
 
-        // ลบเพลงที่ไม่มีไม่ใช่ error — คืน false เฉย ๆ
+        // ลบที่ไม่มีไม่ใช่ error  คืน false เฉย ๆ
         check("remove missing video -> returns false", !v.remove("nope"));
         check("failed remove leaves size unchanged", v.size() == 4);
 
